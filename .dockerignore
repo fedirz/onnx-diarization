@@ -1,0 +1,11 @@
+*
+!src/**/*.py
+!scripts
+!pyproject.toml
+!uv.lock
+!models/*.npz
+!models/segmentation_community_1.onnx
+!README.md
+
+.venv
+.direnv

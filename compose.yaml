@@ -1,0 +1,37 @@
+# This file is for those who have the CDI Docker feature enabled
+# https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/cdi-support.html
+# https://docs.docker.com/reference/cli/dockerd/#enable-cdi-devices
+services:
+  onnx-diarization-vox-converse:
+    volumes:
+      - hf-hub-cache:/home/ubuntu/.cache/huggingface/hub
+    build:
+      args:
+        BASE_IMAGE: nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04
+      dockerfile: Dockerfile
+      context: .
+      platforms:
+        - linux/amd64
+        - linux/arm64
+    environment:
+      # - HF_HUB_OFFLINE=1
+      - HF_HUB_CACHE="/home/ubuntu/.cache/huggingface/hub"
+    command:
+      [
+        "uv",
+        "run",
+        "python",
+        "scripts/run_diarization_onnx_parquet.py",
+        "--output",
+        "output.rttm",
+      ]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: ["gpu"]
+              driver: cdi
+              device_ids:
+                - nvidia.com/gpu=all
+volumes:
+  hf-hub-cache:
